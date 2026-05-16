@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.treehole.mapper.PostMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.campus.treehole.entity.Post">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="tag" property="tag" />
+        <result column="image_urls" property="imageUrls" 
+                typeHandler="com.campus.treehole.config.handler.ListStringTypeHandler" />
+        <result column="like_count" property="likeCount" />
+        <result column="comment_count" property="commentCount" />
+        <result column="view_count" property="viewCount" />
+        <result column="status" property="status" />
+        <result column="is_top" property="isTop" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+        <result column="deleted_at" property="deletedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, content, tag, image_urls, like_count, comment_count, view_count, status, is_top, created_at, updated_at, deleted_at
+    </sql>
+
+    <!-- 分页查询帖子列表 -->
+    <select id="selectPostPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM post
+        WHERE status = 1
+        <if test="tag != null and tag != ''">
+            AND tag = #{tag}
+        </if>
+        ORDER BY is_top DESC, created_at DESC
+    </select>
+    <!-- 插入动态 -->
+    <insert id="insert" parameterType="com.campus.treehole.entity.Post" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO post (
+            user_id, title, content, tag, image_urls, status, is_top, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{title}, #{content}, #{tag}, 
+            #{imageUrls, typeHandler=com.campus.treehole.config.handler.ListStringTypeHandler},
+            #{status}, #{isTop}, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 更新动态 -->
+    <update id="updateById" parameterType="com.campus.treehole.entity.Post">
+        UPDATE post
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="tag != null">tag = #{tag},</if>
+            <if test="imageUrls != null">
+                image_urls = #{imageUrls, typeHandler=com.campus.treehole.config.handler.ListStringTypeHandler},
+            </if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="commentCount != null">comment_count = #{commentCount},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

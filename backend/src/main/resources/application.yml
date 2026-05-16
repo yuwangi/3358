@@ -1,0 +1,76 @@
+# Spring Boot 应用配置
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  # 编码配置，防止中文乱码
+  tomcat:
+    uri-encoding: UTF-8
+
+# 数据源配置
+spring:
+  # 应用名称
+  application:
+    name: 校园树洞后端服务
+
+  # JSON 序列化配置
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+
+  # 数据库连接配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 连接地址：容器内使用服务名 db，避免使用 localhost
+    url: jdbc:mysql://db:3306/treehole?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&autoReconnect=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # 连接池配置
+      pool-name: TreeholeHikariPool
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 1800000
+      # 连接测试语句
+      connection-test-query: SELECT 1
+
+  # SQL 初始化配置（容器启动时自动执行建表）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      encoding: UTF-8
+
+# MyBatis 配置
+mybatis:
+  # Mapper XML 文件路径
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包路径
+  type-aliases-package: com.campus.treehole.entity
+  configuration:
+    # 开启驼峰命名映射（数据库字段 user_id -> Java 字段 userId）
+    map-underscore-to-camel-case: true
+    # 日志输出 SQL（开发时可见 SQL，生产可关闭）
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    # 允许 null 值的字段参与映射
+    call-setters-on-nulls: true
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.campus.treehole: DEBUG
+    com.campus.treehole.mapper: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# JWT 配置（密钥从环境变量读取，不硬编码在代码中）
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 604800  # 7天（秒）
+  admin-expiration: 86400  # 管理员 1天（秒）

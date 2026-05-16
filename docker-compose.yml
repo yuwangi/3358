@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # 数据库服务
+  db:
+    image: mysql:8.0
+    container_name: treehole-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: treehole
+      MYSQL_ROOT_PASSWORD: treehole123
+      TZ: Asia/Shanghai
+    ports:
+      - "3358:3306" # 映射到宿主机 3358 端口
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: treehole-backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8358:8080" # 映射到宿主机 8358 端口
+    environment:
+      # 对应 application.yml 中的环境变量
+      - DB_USERNAME=root
+      - DB_PASSWORD=treehole123
+      - JWT_SECRET=campus-treehole-secret-key-2024-must-be-32-chars+
+      - TZ=Asia/Shanghai
+
+volumes:
+  mysql_data:
